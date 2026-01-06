@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventHub - Discover & Book Events</title>
+    <meta name="description" content="Discover and book tickets for amazing events near you">
+    
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+  
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+  
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-900 text-white min-h-screen">
+    
+   
+    <header class="sticky top-0 z-40 bg-slate-800/95 backdrop-blur-sm border-b border-slate-700">
+        <nav class="container mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <i data-lucide="calendar" class="w-8 h-8 text-violet-500"></i>
+                <h1 class="text-2xl font-bold text-white">EventHub</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="dashboardBtn" class="flex items-center space-x-2 px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 transition-colors">
+                    <i data-lucide="ticket" class="w-5 h-5"></i>
+                    <span class="hidden md:inline">My Tickets</span>
+                </button>
+                <button id="cartBtn" class="relative flex items-center space-x-2 px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 transition-colors">
+                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                    <span class="hidden md:inline">Cart</span>
+                    <span id="cartCount" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center hidden">0</span>
+                </button>
+                <button id="adminToggleBtn" class="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 transition-colors">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    
+    <section class="container mx-auto px-4 py-12">
+        <div class="text-center mb-8">
+            <h2 class="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-violet-400 to-purple-500 bg-clip-text text-transparent">
+                Discover Amazing Events
+            </h2>
+            <p class="text-slate-400 text-lg">Find and book tickets for the best events in your area</p>
+        </div>
+        
+        <div class="max-w-4xl mx-auto">
+            <div class="flex flex-col md:flex-row gap-4">
+                <div class="flex-1 relative">
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="Search events by name..." 
+                        class="w-full px-4 py-3 pl-12 rounded-lg bg-slate-800 border border-slate-700 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                    >
+                    <i data-lucide="search" class="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400"></i>
+                </div>
+                <select 
+                    id="categoryFilter" 
+                    class="px-4 py-3 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
+                >
+                    <option value="">All Categories</option>
+                </select>
+            </div>
+        </div>
+    </section>
+
+    <section class="container mx-auto px-4 pb-12">
+        <div id="eventsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        </div>
+        <div id="noEventsMessage" class="text-center py-12 text-slate-400 hidden">
+            <i data-lucide="calendar-x" class="w-16 h-16 mx-auto mb-4 opacity-50"></i>
+            <p class="text-xl">No events found. Try adjusting your search or filters.</p>
+        </div>
+    </section>
+
+    <section id="dashboardSection" class="container mx-auto px-4 py-12 hidden">
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold mb-2">My Purchased Tickets</h2>
+            <p class="text-slate-400">View and manage your event tickets</p>
+        </div>
+        <div id="ticketsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        </div>
+        <div id="noTicketsMessage" class="text-center py-12 text-slate-400 hidden">
+            <i data-lucide="ticket-x" class="w-16 h-16 mx-auto mb-4 opacity-50"></i>
+            <p class="text-xl">You haven't purchased any tickets yet.</p>
+        </div>
+    </section>
+
+    <section id="adminPanel" class="container mx-auto px-4 py-12 hidden">
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold mb-2">Admin Panel</h2>
+            <p class="text-slate-400">Manage events</p>
+        </div>
+        
+        <div class="bg-slate-800 rounded-lg p-6 mb-8">
+            <h3 class="text-xl font-semibold mb-4" id="adminFormTitle">Add New Event</h3>
+            <form id="adminEventForm" class="space-y-4">
+                <input type="hidden" id="editEventId" value="">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Event Title *</label>
+                        <input type="text" id="adminTitle" required class="w-full px-4 py-2 rounded-lg bg-slate-700 border border-slate-600 text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Category *</label>
+                        <input type="text" id="adminCategory" required class="w-full px-4 py-2 rounded-lg bg-slate-700 border border-slate-600 text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Date *</label>
+                        <input type="datetime-local" id="adminDate" required class="w-full px-4 py-2 rounded-lg bg-slate-700 border border-slate-600 text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Price (₹) *</label>
+                        <input type="number" id="adminPrice" step="0.01" min="0" required class="w-full px-4 py-2 rounded-lg bg-slate-700 border border-slate-600 text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Image URL *</label>
+                        <input type="url" id="adminImage" required class="w-full px-4 py-2 rounded-lg bg-slate-700 border border-slate-600 text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Venue Name *</label>
+                        <input type="text" id="adminVenue" required class="w-full px-4 py-2 rounded-lg bg-slate-700 border border-slate-600 text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Venue Address *</label>
+                    <input type="text" id="adminVenueAddress" required class="w-full px-4 py-2 rounded-lg bg-slate-700 border border-slate-600 text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Description *</label>
+                    <textarea id="adminDescription" rows="4" required class="w-full px-4 py-2 rounded-lg bg-slate-700 border border-slate-600 text-white focus:outline-none focus:ring-2 focus:ring-violet-500"></textarea>
+                </div>
+                <div class="flex gap-4">
+                    <button type="submit" class="px-6 py-2 bg-violet-600 hover:bg-violet-700 rounded-lg transition-colors">
+                        <span id="adminSubmitText">Add Event</span>
+                    </button>
+                    <button type="button" id="cancelEditBtn" class="px-6 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg transition-colors hidden">
+                        Cancel Edit
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div>
+            <h3 class="text-xl font-semibold mb-4">Manage Events</h3>
+            <div id="adminEventsList" class="space-y-4">
+            </div>
+        </div>
+    </section>
+
+    <div id="eventModal" class="modal hidden" role="dialog" aria-labelledby="eventModalTitle" aria-modal="true">
+        <div class="modal-backdrop" id="eventModalBackdrop"></div>
+        <div class="modal-content">
+            <button class="modal-close" id="closeEventModal" aria-label="Close modal">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <div id="eventModalBody" class="overflow-y-auto max-h-[90vh]">
+            </div>
+        </div>
+    </div>
+
+    <div id="cartSidebar" class="cart-sidebar hidden" role="dialog" aria-labelledby="cartTitle" aria-modal="true">
+        <div class="cart-backdrop" id="cartBackdrop"></div>
+        <div class="cart-content">
+            <div class="flex items-center justify-between mb-6">
+                <h2 id="cartTitle" class="text-2xl font-bold">Shopping Cart</h2>
+                <button class="cart-close" id="closeCart" aria-label="Close cart">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div id="cartItems" class="flex-1 overflow-y-auto mb-6">
+            </div>
+            <div class="border-t border-slate-700 pt-4">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-xl font-semibold">Total:</span>
+                    <span id="cartTotal" class="text-2xl font-bold text-violet-400">$0.00</span>
+                </div>
+                <button id="checkoutBtn" class="w-full py-3 bg-violet-600 hover:bg-violet-700 rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                    Proceed to Checkout
+                </button>
+            </div>
+            <div id="emptyCartMessage" class="text-center py-12 text-slate-400 hidden">
+                <i data-lucide="shopping-cart" class="w-16 h-16 mx-auto mb-4 opacity-50"></i>
+                <p class="text-lg">Your cart is empty</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="checkoutModal" class="modal hidden" role="dialog" aria-labelledby="checkoutModalTitle" aria-modal="true">
+        <div class="modal-backdrop" id="checkoutModalBackdrop"></div>
+        <div class="modal-content max-w-2xl">
+            <button class="modal-close" id="closeCheckoutModal" aria-label="Close modal">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <div class="p-6">
+                <h2 id="checkoutModalTitle" class="text-2xl font-bold mb-6">Checkout</h2>
+                <form id="checkoutForm" class="space-y-6">
+                    <div>
+                        <label for="customerName" class="block text-sm font-medium mb-2">Full Name *</label>
+                        <input type="text" id="customerName" required class="w-full px-4 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+                        <span class="error-message hidden text-red-400 text-sm mt-1"></span>
+                    </div>
+                    <div>
+                        <label for="customerEmail" class="block text-sm font-medium mb-2">Email Address *</label>
+                        <input type="email" id="customerEmail" required class="w-full px-4 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+                        <span class="error-message hidden text-red-400 text-sm mt-1"></span>
+                    </div>
+                    <div class="bg-slate-800 rounded-lg p-4">
+                        <h3 class="font-semibold mb-3">Order Summary</h3>
+                        <div id="checkoutSummary" class="space-y-2">
+                        </div>
+                        <div class="border-t border-slate-700 mt-4 pt-4 flex justify-between items-center">
+                            <span class="text-lg font-semibold">Total:</span>
+                            <span id="checkoutTotal" class="text-xl font-bold text-violet-400">$0.00</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-violet-600 hover:bg-violet-700 rounded-lg font-semibold transition-colors">
+                        Generate Ticket
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="ticketModal" class="modal hidden" role="dialog" aria-labelledby="ticketModalTitle" aria-modal="true">
+        <div class="modal-backdrop" id="ticketModalBackdrop"></div>
+        <div class="modal-content max-w-lg">
+            <button class="modal-close" id="closeTicketModal" aria-label="Close modal">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <div id="ticketModalBody" class="p-6">
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
